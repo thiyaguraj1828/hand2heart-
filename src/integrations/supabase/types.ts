@@ -14,16 +14,391 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      donations: {
+        Row: {
+          amount: number | null
+          completed_at: string | null
+          condition: string | null
+          created_at: string
+          description: string | null
+          donation_type: Database["public"]["Enums"]["donation_type"]
+          donor_id: string | null
+          frequency: string | null
+          id: string
+          ngo_id: string | null
+          orphanage_id: string | null
+          pickup_address: string | null
+          preferred_pickup_time: string | null
+          purpose: string | null
+          quantity: number | null
+          scheduled_pickup_time: string | null
+          status: Database["public"]["Enums"]["donation_status"]
+          updated_at: string
+        }
+        Insert: {
+          amount?: number | null
+          completed_at?: string | null
+          condition?: string | null
+          created_at?: string
+          description?: string | null
+          donation_type: Database["public"]["Enums"]["donation_type"]
+          donor_id?: string | null
+          frequency?: string | null
+          id?: string
+          ngo_id?: string | null
+          orphanage_id?: string | null
+          pickup_address?: string | null
+          preferred_pickup_time?: string | null
+          purpose?: string | null
+          quantity?: number | null
+          scheduled_pickup_time?: string | null
+          status?: Database["public"]["Enums"]["donation_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount?: number | null
+          completed_at?: string | null
+          condition?: string | null
+          created_at?: string
+          description?: string | null
+          donation_type?: Database["public"]["Enums"]["donation_type"]
+          donor_id?: string | null
+          frequency?: string | null
+          id?: string
+          ngo_id?: string | null
+          orphanage_id?: string | null
+          pickup_address?: string | null
+          preferred_pickup_time?: string | null
+          purpose?: string | null
+          quantity?: number | null
+          scheduled_pickup_time?: string | null
+          status?: Database["public"]["Enums"]["donation_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donations_donor_id_fkey"
+            columns: ["donor_id"]
+            isOneToOne: false
+            referencedRelation: "donors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donations_ngo_id_fkey"
+            columns: ["ngo_id"]
+            isOneToOne: false
+            referencedRelation: "ngos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donations_orphanage_id_fkey"
+            columns: ["orphanage_id"]
+            isOneToOne: false
+            referencedRelation: "orphanages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      donors: {
+        Row: {
+          city: string | null
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          mobile_number: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          mobile_number: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          mobile_number?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ngos: {
+        Row: {
+          address: string
+          certificate_url: string | null
+          city: string
+          created_at: string
+          email: string
+          id: string
+          mobile_number: string
+          ngo_name: string
+          registration_number: string
+          updated_at: string
+          user_id: string
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          address: string
+          certificate_url?: string | null
+          city: string
+          created_at?: string
+          email: string
+          id?: string
+          mobile_number: string
+          ngo_name: string
+          registration_number: string
+          updated_at?: string
+          user_id: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          address?: string
+          certificate_url?: string | null
+          city?: string
+          created_at?: string
+          email?: string
+          id?: string
+          mobile_number?: string
+          ngo_name?: string
+          registration_number?: string
+          updated_at?: string
+          user_id?: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
+      orphanage_needs: {
+        Row: {
+          amount_needed: number | null
+          created_at: string
+          description: string | null
+          id: string
+          is_fulfilled: boolean | null
+          orphanage_id: string
+          priority: Database["public"]["Enums"]["priority_level"]
+          quantity: number | null
+          type: Database["public"]["Enums"]["donation_type"]
+          updated_at: string
+        }
+        Insert: {
+          amount_needed?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_fulfilled?: boolean | null
+          orphanage_id: string
+          priority?: Database["public"]["Enums"]["priority_level"]
+          quantity?: number | null
+          type: Database["public"]["Enums"]["donation_type"]
+          updated_at?: string
+        }
+        Update: {
+          amount_needed?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_fulfilled?: boolean | null
+          orphanage_id?: string
+          priority?: Database["public"]["Enums"]["priority_level"]
+          quantity?: number | null
+          type?: Database["public"]["Enums"]["donation_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orphanage_needs_orphanage_id_fkey"
+            columns: ["orphanage_id"]
+            isOneToOne: false
+            referencedRelation: "orphanages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orphanages: {
+        Row: {
+          address: string
+          certificate_url: string | null
+          children_count: number | null
+          city: string
+          contact_number: string
+          created_at: string
+          email: string | null
+          established_year: number | null
+          id: string
+          image_url: string | null
+          latitude: number | null
+          longitude: number | null
+          ngo_id: string | null
+          orphanage_name: string
+          updated_at: string
+          user_id: string | null
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          address: string
+          certificate_url?: string | null
+          children_count?: number | null
+          city: string
+          contact_number: string
+          created_at?: string
+          email?: string | null
+          established_year?: number | null
+          id?: string
+          image_url?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          ngo_id?: string | null
+          orphanage_name: string
+          updated_at?: string
+          user_id?: string | null
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          address?: string
+          certificate_url?: string | null
+          children_count?: number | null
+          city?: string
+          contact_number?: string
+          created_at?: string
+          email?: string | null
+          established_year?: number | null
+          id?: string
+          image_url?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          ngo_id?: string | null
+          orphanage_name?: string
+          updated_at?: string
+          user_id?: string | null
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orphanages_ngo_id_fkey"
+            columns: ["ngo_id"]
+            isOneToOne: false
+            referencedRelation: "ngos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orphanages_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "ngos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          mobile_number: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id?: string
+          mobile_number: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          mobile_number?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_user_role: {
+        Args: { _user_id: string }
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "donor" | "orphanage" | "ngo" | "admin"
+      donation_status:
+        | "pending"
+        | "accepted"
+        | "rejected"
+        | "scheduled"
+        | "completed"
+      donation_type: "clothes" | "food" | "stationery" | "medicine" | "money"
+      priority_level: "critical" | "urgent" | "medium" | "low"
+      verification_status: "pending" | "approved" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +525,18 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["donor", "orphanage", "ngo", "admin"],
+      donation_status: [
+        "pending",
+        "accepted",
+        "rejected",
+        "scheduled",
+        "completed",
+      ],
+      donation_type: ["clothes", "food", "stationery", "medicine", "money"],
+      priority_level: ["critical", "urgent", "medium", "low"],
+      verification_status: ["pending", "approved", "rejected"],
+    },
   },
 } as const
