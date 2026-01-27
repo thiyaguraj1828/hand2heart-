@@ -12,7 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 
 export default function DonorDashboard() {
-  const { user } = useAuth();
+  const { donorData } = useAuth();
   const [selectedType, setSelectedType] = useState<DonationType | null>(null);
 
   const handlePhysicalDonation = (data: PhysicalDonation) => {
@@ -39,7 +39,7 @@ export default function DonorDashboard() {
         {/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">
-            Welcome back, {(user as any)?.fullName || 'Donor'}! 👋
+            Welcome back, {donorData?.full_name || 'Donor'}! 👋
           </h1>
           <p className="text-muted-foreground">
             Your generosity makes a difference. Choose how you'd like to help today.
