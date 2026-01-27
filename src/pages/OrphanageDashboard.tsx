@@ -51,8 +51,7 @@ const initialNeeds: OrphanageNeed[] = [
 ];
 
 export default function OrphanageDashboard() {
-  const { user } = useAuth();
-  const orphanageUser = user as any;
+  const { orphanageData } = useAuth();
   
   const [needs, setNeeds] = useState<OrphanageNeed[]>(initialNeeds);
   const [donationRequests, setDonationRequests] = useState<DonationRequest[]>(mockDonationRequests);
@@ -72,7 +71,7 @@ export default function OrphanageDashboard() {
 
     const newNeed: OrphanageNeed = {
       id: `n-${Date.now()}`,
-      orphanageId: orphanageUser?.id || '1',
+      orphanageId: orphanageData?.id || '1',
       type: newNeedType,
       priority: newNeedPriority,
       description: newNeedDescription,
@@ -125,9 +124,9 @@ export default function OrphanageDashboard() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <h1 className="text-3xl font-bold">
-              {orphanageUser?.orphanageName || 'Orphanage'} Dashboard
+              {orphanageData?.orphanage_name || 'Orphanage'} Dashboard
             </h1>
-            {orphanageUser?.verificationStatus === 'approved' ? (
+            {orphanageData?.verification_status === 'approved' ? (
               <Badge className="bg-success text-success-foreground">
                 <CheckCircle className="h-3 w-3 mr-1" />
                 Verified
