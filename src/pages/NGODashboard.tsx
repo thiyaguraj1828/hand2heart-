@@ -8,7 +8,9 @@ import {
   Clock,
   Plus,
   Users,
-  AlertCircle
+  AlertCircle,
+  Link2,
+  BarChart3
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,12 +25,16 @@ import AddOrphanageDialog from '@/components/ngo/AddOrphanageDialog';
 import OrphanageManagementCard from '@/components/ngo/OrphanageManagementCard';
 import DonationManagementCard from '@/components/ngo/DonationManagementCard';
 import NeedsMonitoringSection from '@/components/ngo/NeedsMonitoringSection';
+import PendingVerificationSection from '@/components/ngo/PendingVerificationSection';
+import DonationAssignmentCard from '@/components/ngo/DonationAssignmentCard';
+import DonationReportsSection from '@/components/ngo/DonationReportsSection';
 
 interface DashboardStats {
   totalOrphanages: number;
   totalDonations: number;
   pendingDonations: number;
   completedDonations: number;
+  unassignedDonations: number;
 }
 
 export default function NGODashboard() {
@@ -39,9 +45,11 @@ export default function NGODashboard() {
     totalDonations: 0,
     pendingDonations: 0,
     completedDonations: 0,
+    unassignedDonations: 0,
   });
   const [orphanages, setOrphanages] = useState<Orphanage[]>([]);
   const [donations, setDonations] = useState<Donation[]>([]);
+  const [unassignedDonations, setUnassignedDonations] = useState<Donation[]>([]);
   const [needs, setNeeds] = useState<OrphanageNeed[]>([]);
   const [showAddOrphanage, setShowAddOrphanage] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
@@ -75,6 +83,15 @@ export default function NGODashboard() {
       // Get orphanage IDs
       const orphanageIds = (orphanagesData || []).map((o: any) => o.id);
 
+      // Fetch unassigned donations (donations without orphanage_id that the NGO can assign)
+      const { data: unassignedData } = await supabase
+        .from('donations')
+        .select('*, donor:donors(*)')
+        .is('orphanage_id', null)
+        .eq('ngo_id', ngoData.id);
+
+      setUnassignedDonations((unassignedData || []) as Donation[]);
+
       if (orphanageIds.length > 0) {
         // Fetch donations for these orphanages
         const { data: donationsData } = await supabase
@@ -106,6 +123,15 @@ export default function NGODashboard() {
           totalDonations: donationsData?.length || 0,
           pendingDonations,
           completedDonations,
+          unassignedDonations: unassignedData?.length || 0,
+        });
+      } else {
+        setStats({
+          totalOrphanages: 0,
+          totalDonations: 0,
+          pendingDonations: 0,
+          completedDonations: 0,
+          unassignedDonations: unassignedData?.length || 0,
         });
       }
     } catch (error) {
@@ -284,11 +310,24 @@ export default function NGODashboard() {
 
         {/* Main Content Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 flex-wrap h-auto gap-1">
             <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="orphanages">Manage Orphanages</TabsTrigger>
-            <TabsTrigger value="donations">Donation Requests</TabsTrigger>
-            <TabsTrigger value="needs">Needs Monitoring</TabsTrigger>
+            <TabsTrigger value="verifications" className="relative">
+              Verifications
+              {stats.unassignedDonations > 0 && (
+                <Badge variant="destructive" className="ml-1 h-5 px-1.5 text-xs">New</Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="orphanages">Orphanages</TabsTrigger>
+            <TabsTrigger value="assign" className="relative">
+              Assign Donors
+              {unassignedDonations.length > 0 && (
+                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">{unassignedDonations.length}</Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="donations">Donations</TabsTrigger>
+            <TabsTrigger value="reports">Reports</TabsTrigger>
+            <TabsTrigger value="needs">Needs</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
@@ -511,6 +550,64 @@ export default function NGODashboard() {
               needs={needs}
               onRefresh={fetchDashboardData}
             />
+          </TabsContent>
+
+          <TabsContent value="verifications">
+            <h2 className="text-xl font-semibold mb-6">Orphanage Verification Requests</h2>
+            <PendingVerificationSection 
+              ngoId={ngoData?.id || ''}
+              city={ngoData?.city || ''}
+              onOrphanageVerified={fetchDashboardData}
+            />
+          </TabsContent>
+
+          <TabsContent value="assign">
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-semibold">Assign Donors to Orphanages</h2>
+                <p className="text-muted-foreground mt-1">
+                  Link unassigned donations to your connected orphanages
+                </p>
+              </div>
+
+              {unassignedDonations.length === 0 ? (
+                <Card className="text-center py-12">
+                  <CardContent>
+                    <Link2 className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+                    <h3 className="text-lg font-medium mb-2">No Unassigned Donations</h3>
+                    <p className="text-muted-foreground">
+                      All donations have been assigned to orphanages.
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {unassignedDonations.map((donation) => (
+                    <DonationAssignmentCard
+                      key={donation.id}
+                      donation={donation}
+                      orphanages={orphanages}
+                      onAssigned={fetchDashboardData}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="reports">
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-semibold">Donation Reports & Analytics</h2>
+                <p className="text-muted-foreground mt-1">
+                  View donation statistics across all your connected orphanages
+                </p>
+              </div>
+              <DonationReportsSection 
+                donations={donations}
+                orphanages={orphanages}
+              />
+            </div>
           </TabsContent>
         </Tabs>
       </main>
